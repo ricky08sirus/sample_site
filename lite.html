@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexxa Auto Parts Gallery</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        
+        h1 {
+            color: #333;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            color: #666;
+            font-size: 1.1em;
+            margin-bottom: 20px;
+        }
+        
+        .stats {
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .stat-box {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 20px 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+        
+        .filters {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        
+        .filter-group {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        
+        .filter-group label {
+            font-weight: 600;
+            color: #333;
+        }
+        
+        select, input {
+            padding: 10px 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+            min-width: 200px;
+        }
+        
+        select:focus, input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 8px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+        
+        button:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .loading {
+            background: white;
+            border-radius: 20px;
+            padding: 60px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .parts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 25px;
+        }
+        
+        .part-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .part-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+        }
+        
+        .part-images {
+            position: relative;
+            height: 250px;
+            background: #f0f0f0;
+            overflow: hidden;
+        }
+        
+        .part-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+        
+        .part-card:hover .part-image {
+            transform: scale(1.1);
+        }
+        
+        .image-counter {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(0,0,0,0.7);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+        
+        .part-info {
+            padding: 20px;
+        }
+        
+        .part-year {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.85em;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        
+        .part-name {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .part-description {
+            color: #666;
+            font-size: 0.95em;
+            line-height: 1.5;
+            margin-bottom: 15px;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        
+        .part-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+        }
+        
+        .featured-badge {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: 600;
+        }
+        
+        .no-results {
+            background: white;
+            border-radius: 20px;
+            padding: 60px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        
+        .no-results h2 {
+            color: #666;
+            font-size: 2em;
+            margin-bottom: 15px;
+        }
+        
+        .error-message {
+            background: #fee;
+            color: #c33;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-left: 4px solid #c33;
+        }
+
+        /* Modal/Lightbox Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.95);
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            position: relative;
+            width: 90%;
+            max-width: 1200px;
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .modal-header {
+            background: white;
+            padding: 20px;
+            border-radius: 15px 15px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .modal-close {
+            background: #f44336;
+            color: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            font-size: 1.5em;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .modal-close:hover {
+            background: #d32f2f;
+            transform: rotate(90deg);
+        }
+
+        .modal-body {
+            background: white;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .gallery-container {
+            position: relative;
+            width: 100%;
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .gallery-image {
+            max-width: 100%;
+            max-height: 60vh;
+            object-fit: contain;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+        }
+
+        .gallery-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255, 255, 255, 0.9);
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            font-size: 1.5em;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            z-index: 10;
+        }
+
+        .gallery-nav:hover {
+            background: white;
+            transform: translateY(-50%) scale(1.1);
+        }
+
+        .gallery-nav.prev {
+            left: 20px;
+        }
+
+        .gallery-nav.next {
+            right: 20px;
+        }
+
+        .gallery-nav:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .gallery-counter {
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            margin-top: 20px;
+            font-weight: 600;
+        }
+
+        .modal-footer {
+            background: white;
+            padding: 20px;
+            border-radius: 0 0 15px 15px;
+            border-top: 1px solid #eee;
+        }
+
+        .gallery-info {
+            color: #666;
+            font-size: 0.95em;
+            line-height: 1.6;
+        }
+
+        .gallery-thumbnails {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            overflow-x: auto;
+            padding: 10px 0;
+        }
+
+        .gallery-thumbnail {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 8px;
+            cursor: pointer;
+            border: 3px solid transparent;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+        }
+
+        .gallery-thumbnail:hover {
+            transform: scale(1.1);
+        }
+
+        .gallery-thumbnail.active {
+            border-color: #667eea;
+            box-shadow: 0 0 10px rgba(102, 126, 234, 0.5);
+        }
+
+        /* Touch swipe indicator */
+        .swipe-hint {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            animation: fadeOut 3s forwards;
+        }
+
+        @keyframes fadeOut {
+            0%, 70% { opacity: 1; }
+            100% { opacity: 0; }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .modal-content {
+                width: 95%;
+            }
+
+            .gallery-nav {
+                width: 40px;
+                height: 40px;
+                font-size: 1.2em;
+            }
+
+            .gallery-nav.prev {
+                left: 10px;
+            }
+
+            .gallery-nav.next {
+                right: 10px;
+            }
+
+            .gallery-thumbnail {
+                width: 60px;
+                height: 60px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚗 Nexxa Auto Parts Gallery</h1>
+            <p class="subtitle">Browse our premium auto parts collection</p>
+            <div class="stats">
+                <div class="stat-box">
+                    <div class="stat-number" id="total-count">-</div>
+                    <div class="stat-label">Total Parts</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-number" id="manufacturer-count">64</div>
+                    <div class="stat-label">Manufacturers</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-number" id="category-count">145</div>
+                    <div class="stat-label">Categories</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="filters">
+            <div class="filter-group">
+                <label>🔍 Search:</label>
+                <input type="text" id="search-input" placeholder="Search parts...">
+                
+                <label>📅 Year:</label>
+                <select id="year-filter">
+                    <option value="">All Years</option>
+                </select>
+                
+                <label>🏭 Manufacturer:</label>
+                <select id="manufacturer-filter">
+                    <option value="">All Manufacturers</option>
+                </select>
+                
+                <label>📦 Category:</label>
+                <select id="category-filter">
+                    <option value="">All Categories</option>
+                </select>
+                
+                <button onclick="applyFilters()">Apply Filters</button>
+                <button onclick="resetFilters()">Reset</button>
+            </div>
+        </div>
+        
+        <div id="content">
+            <div class="loading">
+                <div class="loading-spinner"></div>
+                <h2>Loading parts gallery...</h2>
+            </div>
+        </div>
+    </div>
+
+    <!-- Image Gallery Modal -->
+    <div id="gallery-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title" id="modal-title">Gallery</div>
+                <button class="modal-close" onclick="closeGallery()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="gallery-container">
+                    <button class="gallery-nav prev" onclick="previousImage()">&#10094;</button>
+                    <img id="gallery-image" class="gallery-image" src="" alt="Gallery Image">
+                    <button class="gallery-nav next" onclick="nextImage()">&#10095;</button>
+                </div>
+                <div class="gallery-counter" id="gallery-counter">1 / 1</div>
+                <div class="gallery-thumbnails" id="gallery-thumbnails"></div>
+            </div>
+            <div class="modal-footer">
+                <div class="gallery-info" id="gallery-info"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'https://nexxaauto.com/api';
+        const IMAGE_BASE = 'https://images.nexxaauto.com';
+        const R2_DEV_URL = 'https://pub-243a0890b1b15283d9c78a97866ba995.r2.dev'
+        
+        let allGalleries = [];
+        let manufacturers = [];
+        let categories = [];
+        let currentGallery = null;
+        let currentImageIndex = 0;
+        let galleryImages = [];
+        
+        // Convert R2.dev URL to custom domain
+        function fixImageUrl(url) {
+            if (!url) return null;
+            return url.replace(R2_DEV_URL, IMAGE_BASE);
+        }
+        
+        // Get the first image URL from a gallery object
+        function getFirstImageUrl(gallery) {
+            if (gallery.primary_image && gallery.primary_image.url) {
+                return fixImageUrl(gallery.primary_image.url);
+            }
+            if (gallery.primary_image && gallery.primary_image.thumbnail) {
+                return fixImageUrl(gallery.primary_image.thumbnail);
+            }
+            if (gallery.images && gallery.images.length > 0) {
+                const firstImage = gallery.images[0];
+                return fixImageUrl(firstImage.image_url || firstImage.url || firstImage.image);
+            }
+            return null;
+        }
+
+        // Fetch all images for a gallery
+        async function fetchGalleryImages(galleryId) {
+            try {
+                const response = await fetch(`${API_BASE}/part-galleries/${galleryId}/`);
+                const data = await response.json();
+                console.log('Gallery details:', data);
+                
+                // Extract images array
+                if (data.images && data.images.length > 0) {
+                    return data.images.map(img => ({
+                        url: fixImageUrl(img.image_url || img.url || img.image),
+                        thumbnail: fixImageUrl(img.thumbnail_url || img.thumbnail || img.image_url || img.url || img.image)
+                    }));
+                }
+                
+                // Fallback to primary image if no images array
+                if (data.primary_image) {
+                    return [{
+                        url: fixImageUrl(data.primary_image.url),
+                        thumbnail: fixImageUrl(data.primary_image.thumbnail || data.primary_image.url)
+                    }];
+                }
+                
+                return [];
+            } catch (error) {
+                console.error('Error fetching gallery images:', error);
+                return [];
+            }
+        }
+        
+        // Open gallery modal
+        async function openGallery(galleryId) {
+            currentGallery = allGalleries.find(g => g.id === galleryId);
+            if (!currentGallery) return;
+            
+            // Show modal with loading state
+            const modal = document.getElementById('gallery-modal');
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+            
+            // Update title
+            document.getElementById('modal-title').textContent = currentGallery.part_name;
+            
+            // Update info
+            document.getElementById('gallery-info').innerHTML = `
+                <strong>${currentGallery.year} ${currentGallery.manufacturer_name} ${currentGallery.model_name || ''}</strong><br>
+                ${currentGallery.description || 'No description available'}
+            `;
+            
+            // Fetch all images
+            galleryImages = await fetchGalleryImages(galleryId);
+            
+            if (galleryImages.length === 0) {
+                alert('No images available for this part');
+                closeGallery();
+                return;
+            }
+            
+            // Reset to first image
+            currentImageIndex = 0;
+            displayGalleryImage();
+            createThumbnails();
+            
+            // Add keyboard navigation
+            document.addEventListener('keydown', handleKeyPress);
+            
+            // Add touch swipe support
+            addTouchSupport();
+        }
+        
+        // Display current image in gallery
+        function displayGalleryImage() {
+            const img = document.getElementById('gallery-image');
+            const counter = document.getElementById('gallery-counter');
+            
+            img.src = galleryImages[currentImageIndex].url;
+            counter.textContent = `${currentImageIndex + 1} / ${galleryImages.length}`;
+            
+            // Update navigation buttons
+            const prevBtn = document.querySelector('.gallery-nav.prev');
+            const nextBtn = document.querySelector('.gallery-nav.next');
+            
+            prevBtn.disabled = currentImageIndex === 0;
+            nextBtn.disabled = currentImageIndex === galleryImages.length - 1;
+            
+            // Update active thumbnail
+            updateActiveThumbnail();
+        }
+        
+        // Create thumbnail strip
+        function createThumbnails() {
+            const container = document.getElementById('gallery-thumbnails');
+            container.innerHTML = galleryImages.map((img, index) => 
+                `<img src="${img.thumbnail}" 
+                      class="gallery-thumbnail ${index === 0 ? 'active' : ''}" 
+                      onclick="jumpToImage(${index})"
+                      alt="Thumbnail ${index + 1}">`
+            ).join('');
+        }
+        
+        // Update active thumbnail
+        function updateActiveThumbnail() {
+            const thumbnails = document.querySelectorAll('.gallery-thumbnail');
+            thumbnails.forEach((thumb, index) => {
+                thumb.classList.toggle('active', index === currentImageIndex);
+            });
+        }
+        
+        // Navigate to previous image
+        function previousImage() {
+            if (currentImageIndex > 0) {
+                currentImageIndex--;
+                displayGalleryImage();
+            }
+        }
+        
+        // Navigate to next image
+        function nextImage() {
+            if (currentImageIndex < galleryImages.length - 1) {
+                currentImageIndex++;
+                displayGalleryImage();
+            }
+        }
+        
+        // Jump to specific image
+        function jumpToImage(index) {
+            currentImageIndex = index;
+            displayGalleryImage();
+        }
+        
+        // Close gallery modal
+        function closeGallery() {
+            const modal = document.getElementById('gallery-modal');
+            modal.classList.remove('active');
+            document.body.style.overflow = 'auto';
+            
+            // Remove keyboard listener
+            document.removeEventListener('keydown', handleKeyPress);
+            
+            // Remove touch listeners
+            removeTouchSupport();
+        }
+        
+        // Keyboard navigation
+        function handleKeyPress(e) {
+            if (e.key === 'ArrowLeft') previousImage();
+            if (e.key === 'ArrowRight') nextImage();
+            if (e.key === 'Escape') closeGallery();
+        }
+        
+        // Touch swipe support
+        let touchStartX = 0;
+        let touchEndX = 0;
+        
+        function handleTouchStart(e) {
+            touchStartX = e.changedTouches[0].screenX;
+        }
+        
+        function handleTouchEnd(e) {
+            touchEndX = e.changedTouches[0].screenX;
+            handleSwipe();
+        }
+        
+        function handleSwipe() {
+            const swipeThreshold = 50;
+            if (touchEndX < touchStartX - swipeThreshold) {
+                nextImage();
+            }
+            if (touchEndX > touchStartX + swipeThreshold) {
+                previousImage();
+            }
+        }
+        
+        function addTouchSupport() {
+            const galleryContainer = document.querySelector('.gallery-container');
+            galleryContainer.addEventListener('touchstart', handleTouchStart);
+            galleryContainer.addEventListener('touchend', handleTouchEnd);
+        }
+        
+        function removeTouchSupport() {
+            const galleryContainer = document.querySelector('.gallery-container');
+            galleryContainer.removeEventListener('touchstart', handleTouchStart);
+            galleryContainer.removeEventListener('touchend', handleTouchEnd);
+        }
+        
+        // Load all data
+        async function loadData() {
+            try {
+                // Load galleries
+                const galleriesRes = await fetch(`${API_BASE}/part-galleries/`);
+                const galleriesData = await galleriesRes.json();
+                allGalleries = galleriesData.results || galleriesData.data || galleriesData;
+                
+                console.log('Loaded galleries:', allGalleries);
+                
+                // Load manufacturers
+                const mfgRes = await fetch(`${API_BASE}/manufacturers/`);
+                const mfgData = await mfgRes.json();
+                manufacturers = mfgData.data || mfgData.results || mfgData;
+                
+                // Load categories
+                const catRes = await fetch(`${API_BASE}/part-categories/`);
+                const catData = await catRes.json();
+                categories = catData.data || catData.results || catData;
+                
+                // Update stats
+                document.getElementById('total-count').textContent = allGalleries.length;
+                
+                // Populate filters
+                populateFilters();
+                
+                // Display galleries
+                displayGalleries(allGalleries);
+                
+            } catch (error) {
+                console.error('Error loading data:', error);
+                document.getElementById('content').innerHTML = `
+                    <div class="error-message">
+                        <h3>❌ Error loading data</h3>
+                        <p>${error.message}</p>
+                        <p>Check the browser console for more details.</p>
+                    </div>
+                `;
+            }
+        }
+        
+        // Populate filter dropdowns
+        function populateFilters() {
+            // Unique years
+            const years = [...new Set(allGalleries.map(g => g.year))].sort((a, b) => b - a);
+            const yearSelect = document.getElementById('year-filter');
+            years.forEach(year => {
+                const option = document.createElement('option');
+                option.value = year;
+                option.textContent = year;
+                yearSelect.appendChild(option);
+            });
+            
+            // Manufacturers
+            const mfgSelect = document.getElementById('manufacturer-filter');
+            manufacturers.forEach(mfg => {
+                const option = document.createElement('option');
+                option.value = mfg.id;
+                option.textContent = mfg.name;
+                mfgSelect.appendChild(option);
+            });
+            
+            // Categories
+            const catSelect = document.getElementById('category-filter');
+            categories.forEach(cat => {
+                const option = document.createElement('option');
+                option.value = cat.id;
+                option.textContent = cat.name;
+                catSelect.appendChild(option);
+            });
+        }
+        
+        // Display galleries
+        function displayGalleries(galleries) {
+            const content = document.getElementById('content');
+            
+            if (!galleries || galleries.length === 0) {
+                content.innerHTML = `
+                    <div class="no-results">
+                        <h2>😕 No parts found</h2>
+                        <p>Try adjusting your filters</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            const html = galleries.map(gallery => {
+                const firstImage = getFirstImageUrl(gallery);
+                const imageCount = gallery.image_count || 0;
+                const mfgName = gallery.manufacturer_name || 'Unknown';
+                
+                return `
+                    <div class="part-card" onclick="openGallery('${gallery.id}')">
+                        <div class="part-images">
+                            ${firstImage ? 
+                                `<img src="${firstImage}" class="part-image" alt="${gallery.part_name}" 
+                                      onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22300%22><rect fill=%22%23ddd%22 width=%22400%22 height=%22300%22/><text x=%2250%25%22 y=%2250%25%22 fill=%22%23999%22 font-size=%2224%22 text-anchor=%22middle%22 dy=%22.3em%22>Image Not Available</text></svg>'">` :
+                                `<div class="part-image" style="display:flex;align-items:center;justify-content:center;font-size:4em;color:#ccc;">📦</div>`
+                            }
+                            ${imageCount > 0 ? `<div class="image-counter">📷 ${imageCount}</div>` : ''}
+                        </div>
+                        <div class="part-info">
+                            <span class="part-year">${gallery.year}</span>
+                            ${gallery.is_featured ? '<span class="featured-badge">⭐ Featured</span>' : ''}
+                            <div class="part-name">${gallery.part_name}</div>
+                            <div class="part-description">${gallery.description || 'No description available'}</div>
+                            <div class="part-meta">
+                                <small style="color:#999;">${mfgName}</small>
+                                ${gallery.part_number ? `<small style="color:#999;">#${gallery.part_number}</small>` : ''}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            content.innerHTML = `<div class="parts-grid">${html}</div>`;
+        }
+        
+        // Apply filters
+        function applyFilters() {
+            const search = document.getElementById('search-input').value.toLowerCase();
+            const year = document.getElementById('year-filter').value;
+            const mfgName = document.getElementById('manufacturer-filter').value;
+            const catName = document.getElementById('category-filter').value;
+            
+            let filtered = allGalleries;
+            
+            if (search) {
+                filtered = filtered.filter(g => 
+                    g.part_name.toLowerCase().includes(search) ||
+                    (g.description && g.description.toLowerCase().includes(search))
+                );
+            }
+            
+            if (year) {
+                filtered = filtered.filter(g => g.year == year);
+            }
+            
+            if (mfgName) {
+                const mfg = manufacturers.find(m => m.id == mfgName);
+                if (mfg) {
+                    filtered = filtered.filter(g => g.manufacturer_name === mfg.name);
+                }
+            }
+            
+            if (catName) {
+                const cat = categories.find(c => c.id == catName);
+                if (cat) {
+                    filtered = filtered.filter(g => g.part_category_name === cat.name);
+                }
+            }
+            
+            displayGalleries(filtered);
+        }
+        
+        // Reset filters
+        function resetFilters() {
+            document.getElementById('search-input').value = '';
+            document.getElementById('year-filter').value = '';
+            document.getElementById('manufacturer-filter').value = '';
+            document.getElementById('category-filter').value = '';
+            displayGalleries(allGalleries);
+        }
+        
+        // Add enter key support for search
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('search-input').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') applyFilters();
+            });
+            
+            // Close modal when clicking outside
+            document.getElementById('gallery-modal').addEventListener('click', (e) => {
+                if (e.target.id === 'gallery-modal') {
+                    closeGallery();
+                }
+            });
+            
+            loadData();
+        });
+    </script>
+</body>
+</html>
